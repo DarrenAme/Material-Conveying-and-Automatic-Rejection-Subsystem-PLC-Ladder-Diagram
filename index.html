@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Conveying and Automatic Rejection Subsystem PLC Ladder Diagram Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007acc;
+        }
+
+        .ladder-container {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .ladder-svg {
+            display: block;
+            background: #fff;
+        }
+
+        .bus-bar {
+            stroke: #000;
+            stroke-width: 3;
+        }
+
+        .rung-line {
+            stroke: #000;
+            stroke-width: 2;
+        }
+
+        .contact {
+            fill: #fff;
+            stroke: #000;
+            stroke-width: 1.5;
+        }
+
+        .contact.nc {
+            fill: #fff;
+        }
+
+        .contact.active {
+            fill: #00ff00;
+        }
+
+        .contact.nc.active {
+            fill: #ff0000;
+        }
+
+        .coil {
+            fill: #fff;
+            stroke: #000;
+            stroke-width: 1.5;
+        }
+
+        .coil.active {
+            fill: #007acc;
+            stroke: #005a9e;
+        }
+
+        .timer-box {
+            fill: #e8e8e8;
+            stroke: #000;
+            stroke-width: 1.5;
+        }
+
+        .timer-box.active {
+            fill: #cce5ff;
+        }
+
+        .text-label {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            fill: #333;
+        }
+
+        .text-label.value {
+            font-size: 9px;
+            fill: #666;
+        }
+
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            background: #f8f8f8;
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            border: 1px solid #999;
+        }
+
+        .status-indicator.on {
+            background: #00ff00;
+            box-shadow: 0 0 6px #00ff00;
+            border-color: #00cc00;
+        }
+
+        .status-indicator.off {
+            background: #ccc;
+        }
+
+        .status-indicator.warning {
+            background: #ffaa00;
+            box-shadow: 0 0 6px #ffaa00;
+        }
+
+        .status-indicator.error {
+            background: #ff0000;
+            box-shadow: 0 0 6px #ff0000;
+        }
+
+        .status-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-name {
+            font-size: 12px;
+            color: #333;
+        }
+
+        .status-address {
+            font-size: 10px;
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-start {
+            background: #00cc00;
+            color: #fff;
+        }
+
+        .btn-start:hover {
+            background: #00b300;
+        }
+
+        .btn-start:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-stop {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .btn-stop:hover {
+            background: #cc3333;
+        }
+
+        .btn-stop:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #ffaa00;
+            color: #fff;
+        }
+
+        .btn-reset:hover {
+            background: #cc8800;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f8f8;
+            border-radius: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #007acc;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .log-container {
+            height: 200px;
+            overflow-y: auto;
+            background: #1e1e1e;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            margin-top: 15px;
+        }
+
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #333;
+            color: #ccc;
+        }
+
+        .log-entry.info {
+            color: #00ff00;
+        }
+
+        .log-entry.warning {
+            color: #ffaa00;
+        }
+
+        .log-entry.error {
+            color: #ff4444;
+        }
+
+        .log-entry.system {
+            color: #00d4ff;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f8f8;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-symbol {
+            width: 24px;
+            height: 24px;
+            border: 1.5px solid #000;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .legend-symbol.nc {
+            background: #fff;
+        }
+
+        .legend-symbol.nc::after {
+            content: '\u2716';
+            font-size: 14px;
+            color: #000;
+        }
+
+        .legend-symbol.no {
+            background: #fff;
+        }
+
+        .legend-symbol.no::after {
+            content: '\u25CF';
+            font-size: 8px;
+            color: #000;
+        }
+
+        .legend-symbol.coil {
+            background: #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+        }
+
+        .legend-symbol.coil::after {
+            content: 'Q';
+            font-size: 10px;
+            color: #000;
+        }
+
+        .legend-symbol.timer {
+            background: #e8e8e8;
+            width: 40px;
+            height: 28px;
+            border-radius: 2px;
+        }
+
+        .legend-symbol.timer::after {
+            content: 'TP';
+            font-size: 10px;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>◆ Material Conveying and Automatic Rejection Subsystem PLC Ladder Diagram ◆</h1>
+        <p>Material Conveying and Automatic Rejection Subsystem - PLC Ladder Diagram Simulation</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-title">PLC Ladder Diagram Program</div>
+            <div class="ladder-container">
+                <svg class="ladder-svg" width="900" height="600" viewBox="0 0 900 600">
+                    <line x1="50" y1="20" x2="50" y2="580" class="bus-bar" />
+                    <line x1="850" y1="20" x2="850" y2="580" class="bus-bar" />
+
+                    <line x1="50" y1="60" x2="850" y2="60" class="rung-line" />
+                    <text x="30" y="65" class="text-label" font-size="10">1</text>
+                    <rect x="80" y="45" width="40" height="30" rx="2" class="contact" id="contact-I00" />
+                    <line x1="90" y1="45" x2="90" y2="75" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="55" x2="110" y2="65" stroke="#000" stroke-width="1" />
+                    <text x="80" y="85" class="text-label" font-size="9">I0.0</text>
+                    <text x="80" y="98" class="text-label value">START</text>
+                    <line x1="120" y1="60" x2="200" y2="60" class="rung-line" />
+                    <rect x="200" y="45" width="40" height="30" rx="2" class="contact nc" id="contact-I01" />
+                    <line x1="210" y1="45" x2="210" y2="75" stroke="#000" stroke-width="1" />
+                    <text x="200" y="85" class="text-label" font-size="9">I0.1</text>
+                    <text x="200" y="98" class="text-label value">STOP</text>
+                    <line x1="240" y1="60" x2="320" y2="60" class="rung-line" />
+                    <circle cx="340" cy="60" r="15" class="coil" id="coil-Q00" />
+                    <text x="335" y="65" class="text-label" font-size="11" fill="#fff">Q</text>
+                    <text x="320" y="85" class="text-label" font-size="9">Q0.0</text>
+                    <text x="320" y="98" class="text-label value">MOTOR</text>
+                    <line x1="370" y1="60" x2="850" y2="60" class="rung-line" />
+
+                    <line x1="50" y1="140" x2="850" y2="140" class="rung-line" />
+                    <text x="30" y="145" class="text-label" font-size="10">2</text>
+                    <rect x="80" y="125" width="40" height="30" rx="2" class="contact" id="contact-Q00" />
+                    <line x1="90" y1="125" x2="90" y2="155" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="135" x2="110" y2="145" stroke="#000" stroke-width="1" />
+                    <text x="80" y="165" class="text-label" font-size="9">Q0.0</text>
+                    <text x="80" y="178" class="text-label value">MOTOR</text>
+                    <line x1="120" y1="140" x2="200" y2="140" class="rung-line" />
+                    <rect x="200" y="125" width="40" height="30" rx="2" class="contact" id="contact-I02" />
+                    <line x1="210" y1="125" x2="210" y2="155" stroke="#000" stroke-width="1" />
+                    <line x1="230" y1="135" x2="230" y2="145" stroke="#000" stroke-width="1" />
+                    <text x="200" y="165" class="text-label" font-size="9">I0.2</text>
+                    <text x="200" y="178" class="text-label value">IN_SENSOR</text>
+                    <line x1="240" y1="140" x2="320" y2="140" class="rung-line" />
+                    <circle cx="340" cy="140" r="15" class="coil" id="coil-M00" />
+                    <text x="335" y="145" class="text-label" font-size="11" fill="#fff">M</text>
+                    <text x="320" y="165" class="text-label" font-size="9">M0.0</text>
+                    <text x="320" y="178" class="text-label value">MAT_IN</text>
+                    <line x1="370" y1="140" x2="850" y2="140" class="rung-line" />
+
+                    <line x1="50" y1="220" x2="850" y2="220" class="rung-line" />
+                    <text x="30" y="225" class="text-label" font-size="10">3</text>
+                    <rect x="80" y="205" width="40" height="30" rx="2" class="contact" id="contact-M00" />
+                    <line x1="90" y1="205" x2="90" y2="235" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="215" x2="110" y2="225" stroke="#000" stroke-width="1" />
+                    <text x="80" y="245" class="text-label" font-size="9">M0.0</text>
+                    <text x="80" y="258" class="text-label value">MAT_IN</text>
+                    <line x1="120" y1="220" x2="200" y2="220" class="rung-line" />
+                    <rect x="200" y="205" width="40" height="30" rx="2" class="contact" id="contact-I03" />
+                    <line x1="210" y1="205" x2="210" y2="235" stroke="#000" stroke-width="1" />
+                    <line x1="230" y1="215" x2="230" y2="225" stroke="#000" stroke-width="1" />
+                    <text x="200" y="245" class="text-label" font-size="9">I0.3</text>
+                    <text x="200" y="258" class="text-label value">DET_SENSOR</text>
+                    <line x1="240" y1="220" x2="300" y2="220" class="rung-line" />
+                    <rect x="300" y="195" width="70" height="50" rx="4" class="timer-box" id="timer-T0" />
+                    <text x="315" y="215" class="text-label" font-size="10" font-weight="bold">TP</text>
+                    <text x="305" y="232" class="text-label" font-size="8">T0</text>
+                    <text x="345" y="232" class="text-label value" font-size="8">PT=T#1S</text>
+                    <line x1="370" y1="220" x2="450" y2="220" class="rung-line" />
+                    <circle cx="470" cy="220" r="15" class="coil" id="coil-M01" />
+                    <text x="465" y="225" class="text-label" font-size="11" fill="#fff">M</text>
+                    <text x="450" y="245" class="text-label" font-size="9">M0.1</text>
+                    <text x="450" y="258" class="text-label value">DETECTING</text>
+                    <line x1="500" y1="220" x2="850" y2="220" class="rung-line" />
+
+                    <line x1="50" y1="300" x2="850" y2="300" class="rung-line" />
+                    <text x="30" y="305" class="text-label" font-size="10">4</text>
+                    <rect x="80" y="285" width="40" height="30" rx="2" class="contact" id="contact-M01" />
+                    <line x1="90" y1="285" x2="90" y2="315" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="295" x2="110" y2="305" stroke="#000" stroke-width="1" />
+                    <text x="80" y="325" class="text-label" font-size="9">M0.1</text>
+                    <text x="80" y="338" class="text-label value">DETECTING</text>
+                    <line x1="120" y1="300" x2="200" y2="300" class="rung-line" />
+                    <rect x="200" y="285" width="40" height="30" rx="2" class="contact" id="contact-I04" />
+                    <line x1="210" y1="285" x2="210" y2="315" stroke="#000" stroke-width="1" />
+                    <line x1="230" y1="295" x2="230" y2="305" stroke="#000" stroke-width="1" />
+                    <text x="200" y="325" class="text-label" font-size="9">I0.4</text>
+                    <text x="200" y="338" class="text-label value">QUALITY</text>
+                    <line x1="240" y1="300" x2="320" y2="300" class="rung-line" />
+                    <circle cx="340" cy="300" r="15" class="coil" id="coil-M02" />
+                    <text x="335" y="305" class="text-label" font-size="11" fill="#fff">M</text>
+                    <text x="320" y="325" class="text-label" font-size="9">M0.2</text>
+                    <text x="320" y="338" class="text-label value">QUALIFIED</text>
+                    <line x1="370" y1="300" x2="850" y2="300" class="rung-line" />
+
+                    <line x1="50" y1="380" x2="850" y2="380" class="rung-line" />
+                    <text x="30" y="385" class="text-label" font-size="10">5</text>
+                    <rect x="80" y="365" width="40" height="30" rx="2" class="contact" id="contact-M01" />
+                    <line x1="90" y1="365" x2="90" y2="395" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="375" x2="110" y2="385" stroke="#000" stroke-width="1" />
+                    <text x="80" y="405" class="text-label" font-size="9">M0.1</text>
+                    <text x="80" y="418" class="text-label value">DETECTING</text>
+                    <line x1="120" y1="380" x2="200" y2="380" class="rung-line" />
+                    <rect x="200" y="365" width="40" height="30" rx="2" class="contact nc" id="contact-I04b" />
+                    <line x1="210" y1="365" x2="210" y2="395" stroke="#000" stroke-width="1" />
+                    <text x="200" y="405" class="text-label" font-size="9">I0.4</text>
+                    <text x="200" y="418" class="text-label value">QUALITY</text>
+                    <line x1="240" y1="380" x2="320" y2="380" class="rung-line" />
+                    <circle cx="340" cy="380" r="15" class="coil" id="coil-M03" />
+                    <text x="335" y="385" class="text-label" font-size="11" fill="#fff">M</text>
+                    <text x="320" y="405" class="text-label" font-size="9">M0.3</text>
+                    <text x="320" y="418" class="text-label value">UNQUALIFIED</text>
+                    <line x1="370" y1="380" x2="850" y2="380" class="rung-line" />
+
+                    <line x1="50" y1="460" x2="850" y2="460" class="rung-line" />
+                    <text x="30" y="465" class="text-label" font-size="10">6</text>
+                    <rect x="80" y="445" width="40" height="30" rx="2" class="contact" id="contact-M03" />
+                    <line x1="90" y1="445" x2="90" y2="475" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="455" x2="110" y2="465" stroke="#000" stroke-width="1" />
+                    <text x="80" y="485" class="text-label" font-size="9">M0.3</text>
+                    <text x="80" y="498" class="text-label value">UNQUALIFIED</text>
+                    <line x1="120" y1="460" x2="200" y2="460" class="rung-line" />
+                    <rect x="200" y="445" width="40" height="30" rx="2" class="contact" id="contact-I05" />
+                    <line x1="210" y1="445" x2="210" y2="475" stroke="#000" stroke-width="1" />
+                    <line x1="230" y1="455" x2="230" y2="465" stroke="#000" stroke-width="1" />
+                    <text x="200" y="485" class="text-label" font-size="9">I0.5</text>
+                    <text x="200" y="498" class="text-label value">REJECT_POS</text>
+                    <line x1="240" y1="460" x2="320" y2="460" class="rung-line" />
+                    <circle cx="340" cy="460" r="15" class="coil" id="coil-Q01" />
+                    <text x="335" y="465" class="text-label" font-size="11" fill="#fff">Q</text>
+                    <text x="320" y="485" class="text-label" font-size="9">Q0.1</text>
+                    <text x="320" y="498" class="text-label value">REJECT</text>
+                    <line x1="370" y1="460" x2="850" y2="460" class="rung-line" />
+
+                    <line x1="50" y1="540" x2="850" y2="540" class="rung-line" />
+                    <text x="30" y="545" class="text-label" font-size="10">7</text>
+                    <rect x="80" y="525" width="40" height="30" rx="2" class="contact" id="contact-M02" />
+                    <line x1="90" y1="525" x2="90" y2="555" stroke="#000" stroke-width="1" />
+                    <line x1="110" y1="535" x2="110" y2="545" stroke="#000" stroke-width="1" />
+                    <text x="80" y="565" class="text-label" font-size="9">M0.2</text>
+                    <text x="80" y="578" class="text-label value">QUALIFIED</text>
+                    <line x1="120" y1="540" x2="200" y2="540" class="rung-line" />
+                    <rect x="200" y="525" width="40" height="30" rx="2" class="contact" id="contact-I06" />
+                    <line x1="210" y1="525" x2="210" y2="555" stroke="#000" stroke-width="1" />
+                    <line x1="230" y1="535" x2="230" y2="545" stroke="#000" stroke-width="1" />
+                    <text x="200" y="565" class="text-label" font-size="9">I0.6</text>
+                    <text x="200" y="578" class="text-label value">EXIT_SENSOR</text>
+                    <line x1="240" y1="540" x2="320" y2="540" class="rung-line" />
+                    <circle cx="340" cy="540" r="15" class="coil" id="coil-Q02" />
+                    <text x="335" y="545" class="text-label" font-size="11" fill="#fff">Q</text>
+                    <text x="320" y="565" class="text-label" font-size="9">Q0.2</text>
+                    <text x="320" y="578" class="text-label value">PASS_LED</text>
+                    <line x1="370" y1="540" x2="850" y2="540" class="rung-line" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Status Panel</div>
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I00"></span>
+                    <div class="status-info">
+                        <span class="status-name">Start Button</span>
+                        <span class="status-address">I0.0</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I01"></span>
+                    <div class="status-info">
+                        <span class="status-name">Stop Button</span>
+                        <span class="status-address">I0.1</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I02"></span>
+                    <div class="status-info">
+                        <span class="status-name">Entry Sensor</span>
+                        <span class="status-address">I0.2</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I03"></span>
+                    <div class="status-info">
+                        <span class="status-name">Detection Sensor</span>
+                        <span class="status-address">I0.3</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I04"></span>
+                    <div class="status-info">
+                        <span class="status-name">Quality Signal</span>
+                        <span class="status-address">I0.4</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I05"></span>
+                    <div class="status-info">
+                        <span class="status-name">Reject Position</span>
+                        <span class="status-address">I0.5</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-I06"></span>
+                    <div class="status-info">
+                        <span class="status-name">出口传感器</span>
+                        <span class="status-address">I0.6</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-Q00"></span>
+                    <div class="status-info">
+                        <span class="status-name">Conveyor Motor</span>
+                        <span class="status-address">Q0.0</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-Q01"></span>
+                    <div class="status-info">
+                        <span class="status-name">Reject Solenoid</span>
+                        <span class="status-address">Q0.1</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-Q02"></span>
+                    <div class="status-info">
+                        <span class="status-name">Pass LED</span>
+                        <span class="status-address">Q0.2</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-M00"></span>
+                    <div class="status-info">
+                        <span class="status-name">Material Entry Flag</span>
+                        <span class="status-address">M0.0</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-M01"></span>
+                    <div class="status-info">
+                        <span class="status-name">Detecting Flag</span>
+                        <span class="status-address">M0.1</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-M02"></span>
+                    <div class="status-info">
+                        <span class="status-name">Qualified Flag</span>
+                        <span class="status-address">M0.2</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator" id="ind-M03"></span>
+                    <div class="status-info">
+                        <span class="status-name">Unqualified Flag</span>
+                        <span class="status-address">M0.3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Control Panel</div>
+            <div class="control-panel">
+                <button class="btn btn-start" id="btnStart">▶ Start System</button>
+                <button class="btn btn-stop" id="btnStop" disabled>⏹ Stop System</button>
+                <button class="btn btn-reset" id="btnReset">↺ Reset Stats</button>
+            </div>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statPass" style="color: #00cc00;">0</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statReject" style="color: #ff4444;">0</div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+            </div>
+            <div class="log-container" id="logContainer"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Legend</div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-symbol no"></div>
+                    <span>Normally Open (NO)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol nc"></div>
+                    <span>Normally Closed (NC)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol coil"></div>
+                    <span>Coil Output</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol timer"></div>
+                    <span>Pulse Timer (TP)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            isRunning: false,
+            inputs: { I00: false, I01: false, I02: false, I03: false, I04: false, I05: false, I06: false },
+            outputs: { Q00: false, Q01: false, Q02: false },
+            memories: { M00: false, M01: false, M02: false, M03: false },
+            timers: { T0: { active: false, elapsed: 0 } },
+            stats: { total: 0, pass: 0, reject: 0 },
+            logs: [],
+            materialId: 1,
+            materialPosition: 0,
+            materialStatus: 'idle',
+            materialQualified: false
+        };
+
+        function formatTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('zh-CN', { hour12: false });
+        }
+
+        function addLog(message, type = 'info') {
+            const log = `[${formatTime()}] ${message}`;
+            state.logs.unshift({ text: log, type });
+            if (state.logs.length > 50) state.logs.pop();
+            updateLogUI();
+        }
+
+        function updateLogUI() {
+            const container = document.getElementById('logContainer');
+            container.innerHTML = state.logs.map(log => 
+                `<div class="log-entry ${log.type}">${log.text}</div>`
+            ).join('');
+        }
+
+        function updateStatsUI() {
+            document.getElementById('statTotal').textContent = state.stats.total;
+            document.getElementById('statPass').textContent = state.stats.pass;
+            document.getElementById('statReject').textContent = state.stats.reject;
+        }
+
+        function updateContact(id, active) {
+            const el = document.getElementById(`contact-${id}`);
+            if (el) {
+                if (active) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            }
+        }
+
+        function updateCoil(id, active) {
+            const el = document.getElementById(`coil-${id}`);
+            if (el) {
+                if (active) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            }
+        }
+
+        function updateTimer(id, active) {
+            const el = document.getElementById(`timer-${id}`);
+            if (el) {
+                if (active) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            }
+        }
+
+        function updateIndicator(id, active) {
+            const el = document.getElementById(`ind-${id}`);
+            if (el) {
+                el.className = 'status-indicator';
+                if (active) {
+                    el.classList.add('on');
+                } else {
+                    el.classList.add('off');
+                }
+            }
+        }
+
+        function updateUI() {
+            updateContact('I00', state.inputs.I00);
+            updateContact('I01', state.inputs.I01);
+            updateContact('I02', state.inputs.I02);
+            updateContact('I03', state.inputs.I03);
+            updateContact('I04', state.inputs.I04);
+            updateContact('I04b', state.inputs.I04);
+            updateContact('I05', state.inputs.I05);
+            updateContact('I06', state.inputs.I06);
+            updateContact('Q00', state.outputs.Q00);
+            updateContact('M00', state.memories.M00);
+            updateContact('M01', state.memories.M01);
+            updateContact('M02', state.memories.M02);
+            updateContact('M03', state.memories.M03);
+
+            updateCoil('Q00', state.outputs.Q00);
+            updateCoil('Q01', state.outputs.Q01);
+            updateCoil('Q02', state.outputs.Q02);
+            updateCoil('M00', state.memories.M00);
+            updateCoil('M01', state.memories.M01);
+            updateCoil('M02', state.memories.M02);
+            updateCoil('M03', state.memories.M03);
+
+            updateTimer('T0', state.timers.T0.active);
+
+            updateIndicator('I00', state.inputs.I00);
+            updateIndicator('I01', state.inputs.I01);
+            updateIndicator('I02', state.inputs.I02);
+            updateIndicator('I03', state.inputs.I03);
+            updateIndicator('I04', state.inputs.I04);
+            updateIndicator('I05', state.inputs.I05);
+            updateIndicator('I06', state.inputs.I06);
+            updateIndicator('Q00', state.outputs.Q00);
+            updateIndicator('Q01', state.outputs.Q01);
+            updateIndicator('Q02', state.outputs.Q02);
+            updateIndicator('M00', state.memories.M00);
+            updateIndicator('M01', state.memories.M01);
+            updateIndicator('M02', state.memories.M02);
+            updateIndicator('M03', state.memories.M03);
+        }
+
+        function executeRung1() {
+            state.outputs.Q00 = state.inputs.I00 && !state.inputs.I01;
+        }
+
+        function executeRung2() {
+            state.memories.M00 = state.outputs.Q00 && state.inputs.I02;
+        }
+
+        function executeRung3() {
+            if (state.memories.M00 && state.inputs.I03) {
+                state.timers.T0.active = true;
+                state.timers.T0.elapsed += 50;
+                if (state.timers.T0.elapsed >= 1000) {
+                    state.memories.M01 = true;
+                    state.timers.T0.active = false;
+                    state.timers.T0.elapsed = 0;
+                }
+            } else {
+                state.timers.T0.active = false;
+                state.timers.T0.elapsed = 0;
+            }
+        }
+
+        function executeRung4() {
+            state.memories.M02 = state.memories.M01 && state.inputs.I04;
+        }
+
+        function executeRung5() {
+            state.memories.M03 = state.memories.M01 && !state.inputs.I04;
+        }
+
+        function executeRung6() {
+            state.outputs.Q01 = state.memories.M03 && state.inputs.I05;
+        }
+
+        function executeRung7() {
+            state.outputs.Q02 = state.memories.M02 && state.inputs.I06;
+        }
+
+        function executePLC() {
+            executeRung1();
+            executeRung2();
+            executeRung3();
+            executeRung4();
+            executeRung5();
+            executeRung6();
+            executeRung7();
+            updateUI();
+        }
+
+        function simulateMaterial() {
+            if (!state.isRunning) return;
+
+            if (state.materialStatus === 'idle') {
+                setTimeout(() => {
+                    state.materialStatus = 'entering';
+                    state.materialQualified = Math.random() > 0.3;
+                    state.stats.total++;
+                    updateStatsUI();
+                    addLog(`Material #${state.materialId} enters system`, 'system');
+                }, 1500);
+            }
+
+            if (state.materialStatus === 'entering') {
+                state.inputs.I02 = true;
+                setTimeout(() => {
+                    state.inputs.I02 = false;
+                    state.materialStatus = 'moving_to_detection';
+                }, 300);
+            }
+
+            if (state.materialStatus === 'moving_to_detection') {
+                setTimeout(() => {
+                    state.inputs.I03 = true;
+                    state.materialStatus = 'detecting';
+                    addLog(`Material #${state.materialId} arrives at detection station`, 'info');
+                }, 800);
+            }
+
+            if (state.materialStatus === 'detecting') {
+                setTimeout(() => {
+                    state.inputs.I03 = false;
+                    state.inputs.I04 = state.materialQualified;
+                    if (state.materialQualified) {
+                        addLog(`Material #${state.materialId} quality check passed`, 'info');
+                    } else {
+                        addLog(`Material #${state.materialId} quality check failed`, 'error');
+                    }
+                    state.materialStatus = 'moving_to_reject';
+                }, 1200);
+            }
+
+            if (state.materialStatus === 'moving_to_reject') {
+                setTimeout(() => {
+                    state.inputs.I05 = true;
+                    if (state.memories.M03) {
+                        addLog(`Reject mechanism activated, Material #${state.materialId} rejected`, 'error');
+                        state.stats.reject++;
+                        updateStatsUI();
+                        state.inputs.I04 = false;
+                        setTimeout(() => {
+                            state.inputs.I05 = false;
+                            state.materialStatus = 'reset';
+                        }, 300);
+                    } else {
+                        state.materialStatus = 'moving_to_exit';
+                        setTimeout(() => {
+                            state.inputs.I05 = false;
+                        }, 300);
+                    }
+                }, 800);
+            }
+
+            if (state.materialStatus === 'moving_to_exit') {
+                setTimeout(() => {
+                    state.inputs.I06 = true;
+                    addLog(`Material #${state.materialId} arrives at exit`, 'info');
+                    state.stats.pass++;
+                    updateStatsUI();
+                    setTimeout(() => {
+                        state.inputs.I06 = false;
+                        state.inputs.I04 = false;
+                        state.materialStatus = 'reset';
+                    }, 300);
+                }, 800);
+            }
+
+            if (state.materialStatus === 'reset') {
+                state.materialId++;
+                state.memories.M00 = false;
+                state.memories.M01 = false;
+                state.memories.M02 = false;
+                state.memories.M03 = false;
+                state.outputs.Q01 = false;
+                state.outputs.Q02 = false;
+                state.materialStatus = 'idle';
+                updateUI();
+            }
+        }
+
+        let plcInterval = null;
+        let simulateInterval = null;
+
+        function startSystem() {
+            if (state.isRunning) return;
+            
+            state.isRunning = true;
+            state.inputs.I00 = true;
+            addLog('System started, PLC program running', 'system');
+            
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('btnStop').disabled = false;
+            
+            plcInterval = setInterval(executePLC, 50);
+            simulateInterval = setInterval(simulateMaterial, 100);
+        }
+
+        function stopSystem() {
+            if (!state.isRunning) return;
+            
+            state.isRunning = false;
+            state.inputs.I00 = false;
+            state.inputs.I01 = true;
+            
+            setTimeout(() => {
+                state.inputs.I01 = false;
+                state.outputs.Q00 = false;
+                state.outputs.Q01 = false;
+                state.outputs.Q02 = false;
+                state.memories.M00 = false;
+                state.memories.M01 = false;
+                state.memories.M02 = false;
+                state.memories.M03 = false;
+                state.timers.T0.active = false;
+                state.timers.T0.elapsed = 0;
+                state.materialStatus = 'idle';
+                updateUI();
+                addLog('System stopped, PLC program halted', 'system');
+            }, 100);
+            
+            if (plcInterval) clearInterval(plcInterval);
+            if (simulateInterval) clearInterval(simulateInterval);
+            
+            document.getElementById('btnStart').disabled = false;
+            document.getElementById('btnStop').disabled = true;
+        }
+
+        function resetStats() {
+            state.stats = { total: 0, pass: 0, reject: 0 };
+            state.materialId = 1;
+            updateStatsUI();
+            addLog('Statistics reset', 'system');
+        }
+
+        document.getElementById('btnStart').addEventListener('click', startSystem);
+        document.getElementById('btnStop').addEventListener('click', stopSystem);
+        document.getElementById('btnReset').addEventListener('click', resetStats);
+
+        addLog('系统初始化完成，等待启动...', 'system');
+        updateUI();
+    </script>
+</body>
+</html>
